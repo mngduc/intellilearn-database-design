@@ -1,0 +1,401 @@
+MariaDB [(none)]> use edumind;
+Reading table information for completion of table and column names
+You can turn off this feature to get a quicker startup with -A
+
+Database changed
+MariaDB [edumind]> show tables;
++---------------------+
+| Tables_in_edumind   |
++---------------------+
+| AILearningPaths     |
+| AIRecommendations   |
+| AuditLogs           |
+| Badges              |
+| Categories          |
+| Certificates        |
+| Coupons             |
+| CourseModules       |
+| CourseTags          |
+| Courses             |
+| DiscussionReplies   |
+| DiscussionThreads   |
+| Enrollments         |
+| LearningPathCourses |
+| LessonProgress      |
+| Lessons             |
+| Payments            |
+| QuizAttempts        |
+| Quizzes             |
+| Reviews             |
+| Roles               |
+| SkillAssessments    |
+| Skills              |
+| SubscriptionPlans   |
+| Tags                |
+| UserBadges          |
+| UserProfiles        |
+| UserRoles           |
+| UserSkills          |
+| UserSubscriptions   |
+| Users               |
++---------------------+
+31 rows in set (0.001 sec)
+
+PHAN 1
+MariaDB [edumind]> select user_id, email, first_name, last_name, created_at
+    -> from Users
+    -> where is_active = 1
+    -> order by created_at desc;
+Empty set (0.033 sec)
+
+MariaDB [edumind]> select course_id, title, price, difficulty_level
+    -> from Courses
+    -> where price between 50.00 and 100.00
+    ->   and status = 'published'
+    -> order by price asc;
+Empty set (0.016 sec)
+
+MariaDB [edumind]> select course_id, title, price, difficulty_level
+    -> from Courses
+    -> where price between 50.00 and 100.00
+    ->   and status = 'published'
+    -> order by price asc;
+Empty set (0.003 sec)
+
+MariaDB [edumind]> select content_type, count(*) as total_lessons
+    -> from Lessons
+    -> group by content_type;
+Empty set (0.060 sec)
+
+MariaDB [edumind]> select plan_id, name, price_monthly
+    -> from SubscriptionPlans
+where price_monthly > 20.00
+  and is_active = 1
+order by price_monthly desc;from SubscriptionPlans
+    -> where price_monthly > 20.00
+    ->   and is_active = 1
+    -> order by price_monthly desc;
+Empty set (0.078 sec)
+
+MariaDB [edumind]> 
+MariaDB [edumind]> 
+MariaDB [edumind]> phan 2 
+    -> 
+    -> ;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'phan 2' at line 1
+MariaDB [edumind]> 
+MariaDB [edumind]> 
+MariaDB [edumind]> 
+MariaDB [edumind]> select c.course_id, c.title, c.price,
+    -> u.first_name as instructor_first_name,
+u.last_name as instructor_last_name,
+cat.name as category_name
+from Coursu.first_name as instructor_first_name,
+    -> u.last_name as instructor_last_name,
+    -> cat.name as category_name
+    -> from Courses c
+    -> join Users u on c.instructor_id = u.user_id
+    -> join Categories cat on c.category_id = cat.category_id
+    -> where c.status = 'published';
+Empty set (0.053 sec)
+
+MariaDB [edumind]> select e.enrollment_id,
+    -> u.first_name, u.last_name,
+    -> c.title as course_title,
+    -> e.progress_percent,
+    -> e.status
+    -> from Enrollments e
+    -> join Users u on e.user_id = u.user_id
+    -> join Courses c on e.course_id = c.course_id
+    -> order by e.enrollment_date desc;
+Empty set (0.008 sec)
+
+MariaDB [edumind]> select r.review_id,
+    -> u.first_name, u.last_name,
+    -> c.title as course_title,
+    -> r.rating,
+    -> r.comment,
+    -> r.created_at
+    -> from Reviews r
+    -> join Users u on r.user_id = u.user_id
+    -> join Courses c on r.course_id = c.course_id
+    -> order by r.rating desc;
+Empty set (0.007 sec)
+
+MariaDB [edumind]> select q.quiz_id, q.title as quiz_title,
+    -> l.title as lesson_title,
+    -> cm.title as module_title,
+    -> q.passing_score
+    -> from Quizzes q
+    -> join Lessons l on q.lesson_id = l.lesson_id
+    -> join CourseModules cm on l.module_id = cm.module_id;
+Empty set (0.051 sec)
+
+MariaDB [edumind]> select p.payment_id,
+    -> u.first_name, u.last_name,
+    -> c.title as course_title,
+    -> p.amount,
+    -> p.payment_method,
+    -> p.status
+    -> from Payments p
+    -> join Users u on p.user_id = u.user_id
+    -> left join Courses c on p.course_id = c.course_id
+    -> where p.status = 'completed';
+Empty set (0.011 sec)
+
+MariaDB [edumind]> phan 3
+    -> ;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'phan 3' at line 1
+MariaDB [edumind]> 
+MariaDB [edumind]> 
+MariaDB [edumind]> 
+MariaDB [edumind]> select p.payment_id,
+    -> u.first_name, u.last_name,
+    -> c.title as course_title,
+    -> p.amount,
+    -> p.payment_method,
+    -> p.status
+    -> from Payments p
+    -> join Users u on p.user_id = u.user_id
+    -> join Courses c on p.course_id = c.course_id
+    -> where p.status = 'completed';
+Empty set (0.053 sec)
+
+MariaDB [edumind]> select user_id, email, first_name, last_name
+    -> from Users
+    -> where user_id not in (
+    -> select distinct user_id
+    -> from Enrollments
+    -> );
+Empty set (0.130 sec)
+
+MariaDB [edumind]> select course_id, title, price
+    -> from Courses
+    -> where price > (
+    -> select avg(price)
+    -> from Courses
+    -> where status = 'published'
+    -> )
+    -> order by price desc;
+Empty set (0.014 sec)
+
+MariaDB [edumind]> select user_id, email, first_name, last_name
+    -> from Users
+    -> where user_id in (
+    -> select instructor_id
+    -> from Courses
+    -> where status = 'published'
+    -> group by instructor_id
+    -> having count(*) > 3
+    -> );
+Empty set (0.011 sec)
+
+MariaDB [edumind]> select c.course_id, c.title, c.price,
+    -> (select avg(r.rating)
+    -> from Reviews r
+    -> where r.course_id = c.course_id) as avg_rating
+    -> from Courses c
+    -> where c.status = 'published'
+    -> order by avg_rating desc
+    -> limit 5;
+Empty set (0.007 sec)
+
+MariaDB [edumind]> select u.user_id, u.email, u.first_name, u.last_name,
+    -> (select sum(p.amount) from Payments p where p.user_id = u.user_id and p.status = 'completed') as total_spent
+    -> from Users u
+    -> where (
+    -> select sum(p.amount)
+    -> from Payments p
+    -> where p.user_id = u.user_id
+    -> and p.status = 'completed'
+    -> ) > (
+    -> select avg(user_total) from (
+    -> select sum(amount) as user_total
+    -> from Payments
+    -> where status = 'completed'
+    -> group by user_id
+    -> ) as avg_table
+    -> );
+Empty set (0.007 sec)
+
+MariaDB [edumind]> phan 4;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'phan 4' at line 1
+MariaDB [edumind]> 
+MariaDB [edumind]> 
+MariaDB [edumind]> 
+MariaDB [edumind]> select cat.name as category_name,
+    -> count(c.course_id) as total_courses
+    -> from Categories cat
+    -> join Courses c on cat.category_id = c.category_id
+    -> group by cat.category_id, cat.name
+    -> having count(c.course_id) >= 2
+    -> order by total_courses desc;
+Empty set (0.011 sec)
+
+MariaDB [edumind]> select c.title,
+    -> avg(r.rating) as avg_rating,
+    -> count(r.review_id) as total_reviews
+    -> from Courses c
+    -> join Reviews r on c.course_id = r.course_id
+    -> group by c.course_id, c.title
+    -> having avg(r.rating) >= 4.0
+    -> and count(r.review_id) >= 3
+    -> order by avg_rating desc;
+Empty set (0.010 sec)
+
+MariaDB [edumind]> select u.user_id, u.first_name, u.last_name,
+    -> count(e.enrollment_id) as completed_courses
+    -> from Users u
+    -> join Enrollments e on u.user_id = e.user_id
+    -> where e.status = 'completed'
+    -> group by u.user_id, u.first_name, u.last_name
+    -> having count(e.enrollment_id) > 2
+    -> order by completed_courses desc;
+Empty set (0.001 sec)
+
+MariaDB [edumind]> select payment_method,
+    -> count(*) as total_transactions,
+    -> sum(amount) as total_revenue,
+    -> avg(amount) as avg_amount
+    -> from Payments
+    -> where status = 'completed'
+    -> group by payment_method
+    -> having sum(amount) >= 1000
+    -> order by total_revenue desc;
+Empty set (0.005 sec)
+
+MariaDB [edumind]> select u.user_id, u.first_name, u.last_name,
+    -> count(e.enrollment_id) as total_students
+    -> from Users u
+    -> join Courses c on u.user_id = c.instructor_id
+    -> join Enrollments e on c.course_id = e.course_id
+    -> group by u.user_id, u.first_name, u.last_name
+    -> having count(e.enrollment_id) >= 10
+    -> order by total_students desc;
+Empty set (0.003 sec)
+
+MariaDB [edumind]> phan 5; 
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'phan 5' at line 1
+MariaDB [edumind]> 
+MariaDB [edumind]> 
+MariaDB [edumind]> 
+MariaDB [edumind]> alter table Reviews
+    -> add constraint chk_review_rating check (rating >= 1 and rating <= 5);
+Query OK, 0 rows affected (0.137 sec)              
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [edumind]> alter table Courses
+    -> add constraint chk_course_price check (price >= 0);
+Query OK, 0 rows affected (0.042 sec)              
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [edumind]> alter table Reviews
+    -> add constraint uq_user_course_review unique (user_id, course_id);
+Query OK, 0 rows affected (0.025 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [edumind]> alter table Enrollments
+    -> add constraint chk_progress_range check (progress_percent >= 0 and progress_percent <= 100);
+Query OK, 0 rows affected (0.038 sec)              
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [edumind]> alter table Enrollments
+    -> add constraint uq_user_course_enrollment unique (user_id, course_id);
+Query OK, 0 rows affected (0.020 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [edumind]> phan 6;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'phan 6' at line 1
+MariaDB [edumind]> 
+MariaDB [edumind]> 
+MariaDB [edumind]> 
+MariaDB [edumind]> delimiter //
+MariaDB [edumind]> create trigger trg_after_insert_user
+    -> after insert on Users
+    -> for each row
+    -> begin
+    -> insert into AuditLogs (table_name, record_id, action, performed_by, performed_at)
+    -> values ('Users', new.user_id, 'INSERT', new.user_id, now());
+    -> end //
+delimiter ;Query OK, 0 rows affected (0.027 sec)
+
+MariaDB [edumind]> delimiter ;delimiter //
+MariaDB [edumind]> create trigger trg_after_update_lesson_progress
+    -> after update on LessonProgress
+    -> for each row
+    -> begin
+    -> declare total_lessons int;
+    -> declare completed_lessons int;
+    -> 
+    -> ;
+    -> exit;
+    -> delimiter;
+    -> delimiter ;
+    -> 
+    -> \c
+MariaDB [edumind]> delimiter //
+MariaDB [edumind]> create trigger trg_after_update_lesson_progress
+    -> after update on LessonProgress
+    -> for each row
+    -> begin
+    -> declare total_lessons int;
+    -> declare completed_lessons int;
+    -> 
+    -> select count(distinct l.lesson_id) into total_lessons
+    -> from Lessons l
+    -> join CourseModules cm on l.module_id = cm.module_id
+    -> join Courses c on cm.course_id = c.course_id
+    -> join Enrollments e on e.course_id = c.course_id
+    -> where e.enrollment_id = new.enrollment_id;
+    -> 
+    -> select count(*) into completed_lessons
+    -> from LessonProgress
+    -> where enrollment_id = new.enrollment_id
+    -> and status = 'completed';
+    -> 
+    -> update Enrollments
+    -> set progress_percent = (completed_lessons / total_lessons) * 100
+    -> where enrollment_id = new.enrollment_id;
+    -> end //
+Query OK, 0 rows affected (0.053 sec)
+
+MariaDB [edumind]> delimiter //
+MariaDB [edumind]> create trigger trg_after_update_enrollment_progress
+    -> before update on Enrollments
+    -> for each row
+    -> begin
+    -> if new.progress_percent = 100.00 and old.status = 'active' then
+    -> set new.status = 'completed';
+    -> end if;
+    -> end //
+Query OK, 0 rows affected (0.020 sec)
+
+MariaDB [edumind]> create trigger trg_before_delete_course
+    -> before delete on Courses
+    -> for each row
+    -> begin
+    -> insert into AuditLogs (table_name, record_id, action, performed_by, performed_at)
+    -> values ('Courses', old.course_id, 'DELETE', old.instructor_id, now());
+    -> end //
+Query OK, 0 rows affected (0.040 sec)
+
+MariaDB [edumind]> delimiter //
+create trigger trg_after_update_payment_enroll
+after update on Payments
+for each row
+begin
+if new.status = 'completed' and old.status != 'completed' and new.course_id is not null then
+insMariaDB [edumind]> create trigger trg_after_update_payment_enroll
+after update on Payments
+for each row
+begin
+if new.status = 'completed' and old.status != 'completed' and new.course_id is not null then
+insert ignore into Enrollments (user_id, course_id, e    -> after update on Payments
+    -> for each row
+    -> begin
+    -> if new.status = 'completed' and old.status != 'completed' and new.course_id is not null then
+    -> insert ignore into Enrollments (user_id, course_id, enrollment_date, progress_percent, status)
+    -> values (new.user_id, new.course_id, now(), 0.00, 'active');
+    -> end if;
+    -> end //
+Query OK, 0 rows affected (0.071 sec)
